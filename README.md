@@ -43,6 +43,12 @@ From the repository root:
 python -m alarm_clock
 ```
 
+Or with Make:
+
+```bash
+make run
+```
+
 Or, after installing the project locally:
 
 ```bash
@@ -78,6 +84,33 @@ python -m unittest discover -s tests
 ```
 
 `python -m unittest` also works in environments that discover package tests from the repository root.
+
+Or with Make:
+
+```bash
+make test
+make precommit
+```
+
+## Build
+
+```bash
+make build
+```
+
+The build target creates an isolated local build virtual environment so it works on systems that block global `pip install` operations.
+
+## Commit Helper
+
+```bash
+make commit
+```
+
+The commit helper stages changes on request and walks through a conventional commit message. It also supports non-interactive use:
+
+```bash
+make commit TYPE=feat SCOPE=cli MSG="add interactive alarm commands"
+```
 
 
 ## Validation Checklist
