@@ -15,6 +15,7 @@ help:
 	@echo "  make run        Start the interactive alarm clock"
 	@echo "  make test       Run the unit test suite"
 	@echo "  make build      Build package artifacts"
+	@echo "  make clean      Remove generated files"
 	@echo "  make precommit  Run checks before committing"
 	@echo "  make commit     Create a conventional commit interactively"
 	@echo ""
@@ -35,6 +36,12 @@ build:
 	$(PYTHON) -m venv .venv-build
 	. .venv-build/bin/activate && python -m pip install --upgrade pip build
 	. .venv-build/bin/activate && python -m build
+
+.PHONY: clean
+clean:
+	rm -rf build dist *.egg-info .venv-build
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+	find . -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
 
 .PHONY: precommit
 precommit:
