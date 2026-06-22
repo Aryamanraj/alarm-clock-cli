@@ -1,0 +1,9 @@
+{
+  "include": ["alarm_clock", "tests", "scripts"],
+  "executionEnvironments": [
+    {
+      "root": ".",
+      "extraPaths": ["."]
+    }
+  ]
+}

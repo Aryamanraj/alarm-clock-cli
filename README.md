@@ -44,7 +44,13 @@ From the repository root:
 python -m alarm_clock
 ```
 
-Or with Make:
+Or through the cross-platform developer helper:
+
+```bash
+python scripts/dev.py run
+```
+
+Make is also available as a Unix-like convenience wrapper:
 
 ```bash
 make run
@@ -86,7 +92,14 @@ python -m unittest discover -s tests
 
 `python -m unittest` also works in environments that discover package tests from the repository root.
 
-Or with Make:
+Or through the cross-platform developer helper:
+
+```bash
+python scripts/dev.py test
+python scripts/dev.py precommit
+```
+
+Make is also available as a convenience wrapper:
 
 ```bash
 make test
@@ -96,10 +109,28 @@ make precommit
 ## Build
 
 ```bash
+python scripts/dev.py build
+```
+
+The build command creates an isolated local build virtual environment so it works on systems that block global `pip install` operations.
+
+Make can call the same workflow on systems where `make` is installed:
+
+```bash
 make build
 ```
 
-The build target creates an isolated local build virtual environment so it works on systems that block global `pip install` operations.
+## Clean
+
+```bash
+python scripts/dev.py clean
+```
+
+This removes generated build artifacts, Python caches, package metadata, and the local build virtual environment. `make clean` is available as a convenience wrapper.
+
+## Cross-Platform Validation
+
+The project includes a GitHub Actions workflow that runs the precommit checks on Linux, macOS, and Windows with Python 3.11 and 3.12.
 
 ## Commit Helper
 

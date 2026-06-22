@@ -12,6 +12,7 @@ help:
 	@echo "Alarm Clock CLI"
 	@echo ""
 	@echo "Targets:"
+	@echo "  make dev        Show cross-platform developer commands"
 	@echo "  make run        Start the interactive alarm clock"
 	@echo "  make test       Run the unit test suite"
 	@echo "  make build      Build package artifacts"
@@ -23,31 +24,29 @@ help:
 	@echo "  make commit TYPE=feat SCOPE=cli MSG='add interactive alarm commands'"
 	@echo "  make do-commit STAGE=N TYPE=docs MSG='document usage'"
 
+.PHONY: dev
+dev:
+	$(PYTHON) scripts/dev.py help
+
 .PHONY: run
 run:
-	$(PYTHON) -m alarm_clock
+	$(PYTHON) scripts/dev.py run
 
 .PHONY: test
 test:
-	$(PYTHON) -m unittest discover -s tests
+	$(PYTHON) scripts/dev.py test
 
 .PHONY: build
 build:
-	$(PYTHON) -m venv .venv-build
-	. .venv-build/bin/activate && python -m pip install --upgrade pip build
-	. .venv-build/bin/activate && python -m build
+	$(PYTHON) scripts/dev.py build
 
 .PHONY: clean
 clean:
-	rm -rf build dist *.egg-info .venv-build
-	find . -type d -name __pycache__ -prune -exec rm -rf {} +
-	find . -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+	$(PYTHON) scripts/dev.py clean
 
 .PHONY: precommit
 precommit:
-	$(PYTHON) -m unittest
-	$(PYTHON) -m unittest discover -s tests
-	$(PYTHON) -m compileall -q alarm_clock tests
+	$(PYTHON) scripts/dev.py precommit
 
 .PHONY: commit
 commit: do-commit
