@@ -1,0 +1,9 @@
+[project]
+name = "alarm-clock-cli"
+version = "0.1.0"
+description = "A small standard-library Python CLI alarm clock."
+requires-python = ">=3.11"
+
+[project.scripts]
+alarm-clock = "alarm_clock.cli:main"
+
