@@ -32,8 +32,9 @@ test:
 
 .PHONY: build
 build:
-	$(PYTHON) -m pip install --upgrade build
-	$(PYTHON) -m build
+	$(PYTHON) -m venv .venv-build
+	. .venv-build/bin/activate && python -m pip install --upgrade pip build
+	. .venv-build/bin/activate && python -m build
 
 .PHONY: precommit
 precommit:
