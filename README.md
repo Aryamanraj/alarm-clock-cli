@@ -10,7 +10,7 @@ This project was scoped for a 30-minute build exercise. The prompt required CLI 
 - Adds relative alarms, such as `add in 10s Stretch` or `add in 5m Tea`
 - Lists pending alarms
 - Cancels alarms by ID
-- Rings by printing an alarm message and sending the terminal bell character
+- Rings by playing a short generated tone where supported, with terminal bell fallback
 - Exits cleanly with `quit`, `exit`, `Ctrl+D`, or `Ctrl+C`
 
 ## Why This Scope
@@ -27,6 +27,7 @@ I avoided Django, Flask, databases, OS notifications, and audio dependencies bec
 - `datetime` handles clock-time and relative-time scheduling.
 - `dataclasses` keeps the alarm model explicit and lightweight.
 - `shlex` makes command parsing friendlier for quoted messages.
+- `wave` generates a tiny alarm tone at runtime, avoiding bundled audio files or third-party packages.
 - `unittest` provides dependency-free validation.
 
 ## Requirements
@@ -118,6 +119,7 @@ make commit TYPE=feat SCOPE=cli MSG="add interactive alarm commands"
 Manual checks used while building:
 
 - `add in 5s test alarm` rings after roughly five seconds
+- alarm sound uses a generated tone when a system player is available, otherwise terminal bell fallback
 - `list` shows pending alarms in time order
 - `cancel ID` removes an alarm
 - invalid times like `25:00` produce a helpful error
@@ -129,4 +131,4 @@ Manual checks used while building:
 - Persist alarms to a small JSON file
 - Add recurring alarms
 - Add snooze support
-- Integrate optional desktop notifications or audio playback
+- Integrate optional desktop notifications

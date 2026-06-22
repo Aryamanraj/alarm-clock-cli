@@ -6,6 +6,7 @@ import shlex
 import sys
 
 from alarm_clock.core import AlarmBook, AlarmError, format_alarm, parse_add_arguments
+from .sound import play_alarm_sound
 
 
 PROMPT = "alarm> "
@@ -121,7 +122,8 @@ def cancel_alarm(arguments: list[str], alarm_book: AlarmBook) -> None:
 async def watch_alarms(alarm_book: AlarmBook, stop_event: asyncio.Event) -> None:
     while not stop_event.is_set():
         for alarm in alarm_book.pop_due():
-            print(f"\n\a[{datetime.now():%H:%M:%S}] ALARM {alarm.id}: {alarm.message}")
+            await asyncio.to_thread(play_alarm_sound)
+            print(f"\n[{datetime.now():%H:%M:%S}] ALARM {alarm.id}: {alarm.message}")
             print(PROMPT, end="", flush=True)
         await asyncio.sleep(0.25)
 
