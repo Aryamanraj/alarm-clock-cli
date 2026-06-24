@@ -3,7 +3,13 @@ name = "alarm-clock-cli"
 version = "0.1.0"
 description = "A small standard-library Python CLI alarm clock."
 requires-python = ">=3.11"
+dependencies = [
+	"fastapi>=0.110,<1",
+	"httpx2>=2,<3",
+	"uvicorn[standard]>=0.29,<1",
+]
 
 [project.scripts]
 alarm-clock = "alarm_clock.cli:main"
+alarm-clock-api = "alarm_clock.api:main"
 

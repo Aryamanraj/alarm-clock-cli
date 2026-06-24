@@ -63,6 +63,35 @@ python -m pip install -e .
 alarm-clock
 ```
 
+## Run API
+
+The project also exposes an in-memory HTTP API. Alarms are stored for the lifetime of the API process and are reset when the process restarts.
+
+From the repository root:
+
+```bash
+python scripts/dev.py api
+```
+
+Make is also available as a Unix-like convenience wrapper:
+
+```bash
+make api
+```
+
+Or, after installing the project locally:
+
+```bash
+python -m pip install -e .
+alarm-clock-api
+```
+
+The API is served by default at `http://127.0.0.1:8000`.
+
+Swagger API docs are available at `http://127.0.0.1:8000/docs`. The raw OpenAPI schema is available at `http://127.0.0.1:8000/openapi.json`.
+
+When an API alarm is due, the sound plays from the API server process. For local development, that means the machine running `python scripts/dev.py api` plays the alarm.
+
 ## Commands
 
 ```text
@@ -85,6 +114,12 @@ alarm> quit
 ```
 
 ## Test
+
+Install the project dependencies first:
+
+```bash
+python -m pip install -e .
+```
 
 ```bash
 python -m unittest discover -s tests

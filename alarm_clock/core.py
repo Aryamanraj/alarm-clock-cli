@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import re
 
@@ -18,6 +18,8 @@ class Alarm:
     id: int
     when: datetime
     message: str = DEFAULT_MESSAGE
+    status: str = "scheduled"
+    created_at: datetime = field(default_factory=lambda: datetime.now().replace(microsecond=0))
 
 
 class AlarmBook:
@@ -40,6 +42,9 @@ class AlarmBook:
             return self._alarms.pop(alarm_id)
         except KeyError as exc:
             raise AlarmError(f"No alarm found with id {alarm_id}.") from exc
+
+    def get(self, alarm_id: int) -> Alarm | None:
+        return self._alarms.get(alarm_id)
 
     def upcoming(self) -> list[Alarm]:
         return sorted(self._alarms.values(), key=lambda alarm: (alarm.when, alarm.id))

@@ -14,6 +14,7 @@ help:
 	@echo "Targets:"
 	@echo "  make dev        Show cross-platform developer commands"
 	@echo "  make run        Start the interactive alarm clock"
+	@echo "  make api        Start the alarm clock API"
 	@echo "  make test       Run the unit test suite"
 	@echo "  make build      Build package artifacts"
 	@echo "  make clean      Remove generated files"
@@ -31,6 +32,10 @@ dev:
 .PHONY: run
 run:
 	$(PYTHON) scripts/dev.py run
+
+.PHONY: api
+api:
+	$(PYTHON) scripts/dev.py api
 
 .PHONY: test
 test:

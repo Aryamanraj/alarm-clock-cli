@@ -17,7 +17,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Cross-platform developer tasks.")
     parser.add_argument(
         "command",
-        choices=["run", "test", "build", "clean", "precommit", "help"],
+        choices=["run", "api", "test", "build", "clean", "precommit", "help"],
         nargs="?",
         default="help",
     )
@@ -25,6 +25,7 @@ def main() -> int:
 
     commands = {
         "run": run_app,
+        "api": run_api,
         "test": run_tests,
         "build": build_package,
         "clean": clean,
@@ -39,6 +40,8 @@ def show_help() -> int:
     print()
     print("Usage:")
     print("  python scripts/dev.py run")
+    print("  python scripts/dev.py api")
+    print("  alarm-clock-api")
     print("  python scripts/dev.py test")
     print("  python scripts/dev.py build")
     print("  python scripts/dev.py clean")
@@ -48,6 +51,10 @@ def show_help() -> int:
 
 def run_app() -> int:
     return run([sys.executable, "-m", "alarm_clock"])
+
+
+def run_api() -> int:
+    return run([sys.executable, "-m", "uvicorn", "alarm_clock.api:app", "--reload"])
 
 
 def run_tests() -> int:

@@ -5,7 +5,10 @@ from datetime import datetime
 import shlex
 import sys
 
-from alarm_clock.core import AlarmBook, AlarmError, format_alarm, parse_add_arguments
+from alarm_clock.core import AlarmError, format_alarm, parse_add_arguments
+from alarm_clock.core import Alarm
+from alarm_clock.scheduler import watch_alarms
+from alarm_clock.service import AlarmService
 from .sound import play_alarm_sound
 
 
@@ -21,9 +24,9 @@ HELP_TEXT = """Commands:
 
 
 async def run() -> None:
-    alarm_book = AlarmBook()
+    alarm_service = AlarmService()
     stop_event = asyncio.Event()
-    watcher = asyncio.create_task(watch_alarms(alarm_book, stop_event))
+    watcher = asyncio.create_task(watch_alarms(alarm_service, stop_event, ring_alarm))
 
     print("Alarm Clock CLI")
     print("Type 'help' for commands. Use Ctrl+C or 'quit' to exit.")
@@ -35,7 +38,7 @@ async def run() -> None:
             except EOFError:
                 break
 
-            should_continue = handle_command(line, alarm_book)
+            should_continue = handle_command(line, alarm_service)
             if not should_continue:
                 break
     except KeyboardInterrupt:
@@ -46,7 +49,7 @@ async def run() -> None:
         await asyncio.gather(watcher, return_exceptions=True)
 
 
-def handle_command(line: str, alarm_book: AlarmBook) -> bool:
+def handle_command(line: str, alarm_service: AlarmService) -> bool:
     try:
         parts = shlex.split(line)
     except ValueError as exc:
@@ -66,23 +69,23 @@ def handle_command(line: str, alarm_book: AlarmBook) -> bool:
         print(HELP_TEXT)
         return True
     if command == "add":
-        add_alarm(arguments, alarm_book)
+        add_alarm(arguments, alarm_service)
         return True
     if command == "list":
-        list_alarms(alarm_book)
+        list_alarms(alarm_service)
         return True
     if command == "cancel":
-        cancel_alarm(arguments, alarm_book)
+        cancel_alarm(arguments, alarm_service)
         return True
 
     print(f"Unknown command: {command}. Type 'help' for commands.")
     return True
 
 
-def add_alarm(arguments: list[str], alarm_book: AlarmBook) -> None:
+def add_alarm(arguments: list[str], alarm_service: AlarmService) -> None:
     try:
         when, message = parse_add_arguments(arguments)
-        alarm = alarm_book.add(when, message)
+        alarm = alarm_service.create_alarm(when, message)
     except AlarmError as exc:
         print(f"Could not add alarm: {exc}")
         return
@@ -90,8 +93,8 @@ def add_alarm(arguments: list[str], alarm_book: AlarmBook) -> None:
     print(f"Added alarm {alarm.id} for {alarm.when:%Y-%m-%d %H:%M:%S}: {alarm.message}")
 
 
-def list_alarms(alarm_book: AlarmBook) -> None:
-    alarms = alarm_book.upcoming()
+def list_alarms(alarm_service: AlarmService) -> None:
+    alarms = alarm_service.list_alarms()
     if not alarms:
         print("No pending alarms.")
         return
@@ -101,31 +104,28 @@ def list_alarms(alarm_book: AlarmBook) -> None:
         print(format_alarm(alarm))
 
 
-def cancel_alarm(arguments: list[str], alarm_book: AlarmBook) -> None:
+def cancel_alarm(arguments: list[str], alarm_service: AlarmService) -> None:
     if len(arguments) != 1:
         print("Usage: cancel ID")
         return
 
     try:
         alarm_id = int(arguments[0])
-        alarm = alarm_book.cancel(alarm_id)
-    except ValueError:
-        print("Alarm id must be a number.")
-        return
+        alarm = alarm_service.cancel_alarm(alarm_id)
     except AlarmError as exc:
         print(f"Could not cancel alarm: {exc}")
+        return
+    except ValueError:
+        print("Alarm id must be a number.")
         return
 
     print(f"Cancelled alarm {alarm.id}: {alarm.message}")
 
 
-async def watch_alarms(alarm_book: AlarmBook, stop_event: asyncio.Event) -> None:
-    while not stop_event.is_set():
-        for alarm in alarm_book.pop_due():
-            await asyncio.to_thread(play_alarm_sound)
-            print(f"\n[{datetime.now():%H:%M:%S}] ALARM {alarm.id}: {alarm.message}")
-            print(PROMPT, end="", flush=True)
-        await asyncio.sleep(0.25)
+def ring_alarm(alarm: Alarm) -> None:
+    play_alarm_sound()
+    print(f"\n[{datetime.now():%H:%M:%S}] ALARM {alarm.id}: {alarm.message}")
+    print(PROMPT, end="", flush=True)
 
 
 def main() -> None:
